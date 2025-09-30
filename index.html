@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EskulConnect - Manajemen Ekstrakurikuler</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+        .sidebar-link { display: flex; align-items: center; padding: 0.75rem 1rem; border-radius: 0.5rem; transition: background-color 0.2s, color 0.2s; color: #d1d5db; }
+        .sidebar-link:hover, .sidebar-link.active { background-color: #4f46e5; color: white; }
+        .sidebar-link svg { margin-right: 0.75rem; }
+        .modal-backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.5); z-index: 50; display: flex; align-items: center; justify-content: center; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="fixed inset-0 bg-white bg-opacity-75 flex items-center justify-center z-[100]">
+        <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-indigo-600"></div>
+    </div>
+
+    <!-- Halaman Login -->
+    <div id="login-page" class="flex items-center justify-center min-h-screen bg-gray-100">
+        <div class="w-full max-w-md p-8 space-y-6 bg-white rounded-lg shadow-lg">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-indigo-600"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 0 2l-.15.08a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l-.22-.38a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1 0-2l.15-.08a2 2 0 0 0 .73 2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <h1 class="ml-2 text-3xl font-bold text-gray-800">EskulConnect</h1>
+                </div>
+                <p class="text-gray-500">Sistem Manajemen Ekstrakurikuler Terpadu</p>
+            </div>
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="username" class="text-sm font-medium text-gray-700">Username</label>
+                    <input type="text" id="username" class="w-full px-4 py-2 mt-1 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" placeholder="Cth: admin, siswa, atau pembina" required>
+                </div>
+                <div>
+                    <label for="password" class="text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="password" class="w-full px-4 py-2 mt-1 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" placeholder="Cth: 123456" required>
+                </div>
+                 <div id="login-error" class="text-red-500 text-sm hidden"></div>
+                <button type="submit" class="w-full px-4 py-2 font-semibold text-white bg-indigo-600 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Masuk
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Konten Aplikasi Utama -->
+    <div id="app-container" class="hidden">
+        <div class="flex h-screen bg-gray-100">
+            <!-- Sidebar -->
+            <aside class="w-64 bg-gray-800 text-white flex flex-col">
+                <div class="h-16 flex items-center justify-center border-b border-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-indigo-400"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 0 2l-.15.08a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l-.22-.38a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1 0-2l.15-.08a2 2 0 0 0 .73 2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <span class="ml-2 text-xl font-bold">EskulConnect</span>
+                </div>
+                <nav id="sidebar-nav" class="flex-1 p-4 space-y-2"></nav>
+                <div class="p-4 border-t border-gray-700">
+                    <div class="flex items-center">
+                        <img src="https://placehold.co/40x40/EFEFEF/333333?text=U" alt="User" class="rounded-full">
+                        <div class="ml-3">
+                            <p id="user-name" class="font-semibold">Nama Pengguna</p>
+                            <p id="user-role" class="text-sm text-gray-400">Peran</p>
+                        </div>
+                    </div>
+                    <button id="logout-btn" class="w-full mt-4 sidebar-link hover:bg-red-600">
+                        <i data-lucide="log-out"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Konten Utama -->
+            <main class="flex-1 flex flex-col overflow-hidden">
+                <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
+                    <h1 id="page-title" class="text-xl font-semibold text-gray-800">Dasbor</h1>
+                </header>
+                <div id="main-content" class="flex-1 overflow-y-auto p-6"></div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Modal -->
+    <div id="modal" class="hidden modal-backdrop">
+      <div class="bg-white w-11/12 md:max-w-md mx-auto rounded-lg shadow-lg z-50 overflow-y-auto">
+        <div class="py-4 text-left px-6">
+          <div class="flex justify-between items-center pb-3">
+            <p id="modal-title" class="text-2xl font-bold">Judul Modal</p>
+            <div id="modal-close" class="cursor-pointer z-50"><i data-lucide="x"></i></div>
+          </div>
+          <div id="modal-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, arrayUnion, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // ************************************************************************************
+        // PENTING: Ganti konfigurasi Firebase di bawah ini dengan milik Anda!
+        // Anda bisa mendapatkannya dari Project Settings di Firebase Console.
+        // ************************************************************************************
+        const firebaseConfig = {
+            apiKey: "GANTI_DENGAN_API_KEY_ANDA",
+            authDomain: "GANTI_DENGAN_AUTH_DOMAIN_ANDA",
+            projectId: "GANTI_DENGAN_PROJECT_ID_ANDA",
+            storageBucket: "GANTI_DENGAN_STORAGE_BUCKET_ANDA",
+            messagingSenderId: "GANTI_DENGAN_MESSAGING_SENDER_ID_ANDA",
+            appId: "GANTI_DENGAN_APP_ID_ANDA"
+        };
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Global State
+        let currentUserData = null;
+        let unsubscribeAnnouncements = null;
+
+        // DOM Elements
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const loginPage = document.getElementById('login-page');
+        const appContainer = document.getElementById('app-container');
+        const loginForm = document.getElementById('login-form');
+        const loginError = document.getElementById('login-error');
+        const sidebarNav = document.getElementById('sidebar-nav');
+        const mainContent = document.getElementById('main-content');
+        const pageTitle = document.getElementById('page-title');
+        const userNameDisplay = document.getElementById('user-name');
+        const userRoleDisplay = document.getElementById('user-role');
+        const logoutBtn = document.getElementById('logout-btn');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const modalClose = document.getElementById('modal-close');
+        
+        // Menu Config
+         const menuConfig = {
+            admin: [ { id: 'dasbor', label: 'Dasbor', icon: 'layout-dashboard' }, { id: 'data-eskul', label: 'Kelola Eskul', icon: 'award' }, { id: 'data-pengguna', label: 'Data Pengguna', icon: 'users' }, { id: 'pengumuman', label: 'Pengumuman', icon: 'megaphone' }, { id: 'laporan', label: 'Laporan', icon: 'file-text' } ],
+            pembina: [ { id: 'dasbor-pembina', label: 'Dasbor Eskul', icon: 'layout-dashboard' }, { id: 'absensi', label: 'Absensi Digital', icon: 'check-square' }, { id: 'prestasi', label: 'Catat Prestasi', icon: 'trophy' }, { id: 'anggota', label: 'Anggota Eskul', icon: 'users' } ],
+            siswa: [ { id: 'dasbor-siswa', label: 'Dasbor Saya', icon: 'user' }, { id: 'info-eskul', label: 'Info & Pendaftaran', icon: 'search' }, { id: 'eskul-saya', label: 'Eskul Saya', icon: 'star' }, { id: 'pengumuman-siswa', label: 'Pengumuman', icon: 'bell' } ]
+        };
+        
+        // ----- AUTHENTICATION LOGIC -----
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                // User is signed in. Fetch user data from Firestore.
+                const userDocRef = doc(db, "users", user.uid);
+                const userDocSnap = await getDoc(userDocRef);
+                
+                if (userDocSnap.exists()) {
+                    currentUserData = { uid: user.uid, ...userDocSnap.data() };
+                    setupUIForUser(currentUserData);
+                    loginPage.classList.add('hidden');
+                    appContainer.classList.remove('hidden');
+                } else {
+                    console.error("No user data found in Firestore for UID:", user.uid);
+                    await handleSignOut();
+                }
+            } else {
+                // User is signed out.
+                currentUserData = null;
+                loginPage.classList.remove('hidden');
+                appContainer.classList.add('hidden');
+                if(unsubscribeAnnouncements) unsubscribeAnnouncements();
+            }
+            loadingSpinner.classList.add('hidden');
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loadingSpinner.classList.remove('hidden');
+            loginError.classList.add('hidden');
+
+            let username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            // *** PERUBAHAN DI SINI ***
+            // Secara otomatis mengubah username menjadi format email jika tidak mengandung '@'
+            if (!username.includes('@')) {
+                username = `${username}@sekolah.local`;
+            }
+
+            try {
+                await signInWithEmailAndPassword(auth, username, password);
+                // onAuthStateChanged will handle the rest
+            } catch (error) {
+                console.error("Login failed:", error.message);
+                loginError.textContent = "Username atau password salah. Coba lagi.";
+                loginError.classList.remove('hidden');
+                loadingSpinner.classList.add('hidden');
+            }
+        });
+        
+        const handleSignOut = async () => {
+            loadingSpinner.classList.remove('hidden');
+            try {
+                await signOut(auth);
+            } catch (error) {
+                console.error('Sign out error', error);
+            }
+            // onAuthStateChanged will hide the spinner
+        };
+        logoutBtn.addEventListener('click', handleSignOut);
+
+        // ----- UI SETUP -----
+        const setupUIForUser = (user) => {
+            userNameDisplay.textContent = user.nama;
+            userRoleDisplay.textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+            renderSidebar(user.role);
+            const defaultPage = menuConfig[user.role][0].id;
+            switchPage(defaultPage);
+        }
+
+        const renderSidebar = (role) => {
+            sidebarNav.innerHTML = '';
+            menuConfig[role].forEach(item => {
+                const link = document.createElement('a');
+                link.href = '#';
+                link.id = `nav-${item.id}`;
+                link.className = 'sidebar-link';
+                link.innerHTML = `<i data-lucide="${item.icon}"></i><span>${item.label}</span>`;
+                link.onclick = (e) => { e.preventDefault(); switchPage(item.id); };
+                sidebarNav.appendChild(link);
+            });
+            lucide.createIcons();
+        };
+
+        const switchPage = (pageId) => {
+            const pageConfig = menuConfig[currentUserData.role].find(p => p.id === pageId);
+            if (!pageConfig) return;
+
+            pageTitle.textContent = pageConfig.label;
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(`nav-${pageId}`).classList.add('active');
+            
+            renderPageContent(pageId);
+        };
+        
+        // ----- PAGE CONTENT RENDERERS -----
+        const renderPageContent = async (pageId) => {
+            mainContent.innerHTML = `<div class="text-center p-8">Memuat data...</div>`;
+            try {
+                switch(pageId) {
+                    // Common
+                    case 'pengumuman':
+                    case 'pengumuman-siswa':
+                        mainContent.innerHTML = await renderAnnouncements();
+                        break;
+                    // Siswa
+                    case 'dasbor-siswa': mainContent.innerHTML = await renderDashboardSiswa(); break;
+                    case 'info-eskul': mainContent.innerHTML = await renderInfoEskul(); break;
+                    case 'eskul-saya': mainContent.innerHTML = await renderMyEskul(); break;
+                    // Admin
+                    case 'dasbor': mainContent.innerHTML = await renderDashboardAdmin(); break;
+
+                    default: mainContent.innerHTML = `<div class="bg-white p-6 rounded-lg shadow">Konten untuk <strong>${pageId}</strong> belum dibuat.</div>`;
+                }
+            } catch (error) {
+                console.error("Error rendering page:", error);
+                mainContent.innerHTML = `<div class="bg-red-100 text-red-700 p-4 rounded-lg">Gagal memuat konten. Silakan coba lagi.</div>`;
+            }
+            lucide.createIcons();
+        };
+
+        // SISWA RENDERERS
+        const renderDashboardSiswa = async () => {
+            return `
+                <div class="bg-white p-6 rounded-lg shadow mb-6">
+                    <h2 class="text-2xl font-bold">Selamat Datang, ${currentUserData.nama}!</h2>
+                    <p class="text-gray-600">Ini adalah ringkasan aktivitas ekstrakurikuler kamu.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow text-center">
+                        <p class="text-4xl font-bold text-indigo-600">${currentUserData.eskulDiikuti?.length || 0}</p>
+                        <p class="text-gray-500 mt-2">Eskul Diikuti</p>
+                    </div>
+                     <div class="bg-white p-6 rounded-lg shadow text-center">
+                        <p class="text-4xl font-bold text-green-600">N/A</p>
+                        <p class="text-gray-500 mt-2">Tingkat Kehadiran</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow text-center">
+                         <p class="text-4xl font-bold text-yellow-600">N/A</p>
+                        <p class="text-gray-500 mt-2">Prestasi Tercatat</p>
+                    </div>
+                </div>
+            `;
+        };
+        
+        const renderInfoEskul = async () => {
+            const eskulSnapshot = await getDocs(collection(db, "extracurriculars"));
+            let eskulList = [];
+            eskulSnapshot.forEach(doc => eskulList.push({ id: doc.id, ...doc.data() }));
+
+            const eskulCards = eskulList.map(e => {
+                const isFull = (e.terdaftar || 0) >= e.kuota;
+                const isRegistered = currentUserData.eskulDiikuti?.includes(e.id);
+                let buttonHtml = '';
+                if (isRegistered) {
+                    buttonHtml = `<button disabled class="w-full mt-4 bg-gray-400 text-white font-semibold py-2 px-4 rounded-md cursor-not-allowed">Terdaftar</button>`;
+                } else if (isFull) {
+                    buttonHtml = `<button disabled class="w-full mt-4 bg-red-400 text-white font-semibold py-2 px-4 rounded-md cursor-not-allowed">Penuh</button>`;
+                } else {
+                    buttonHtml = `<button onclick="handleRegister('${e.id}', '${e.nama}')" class="w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-md transition duration-300">Daftar Sekarang</button>`;
+                }
+
+                return `
+                    <div class="bg-white rounded-lg shadow overflow-hidden flex flex-col">
+                        <img src="https://placehold.co/600x400/7c3aed/ffffff?text=${e.nama.replace(' ', '+')}" alt="${e.nama}" class="w-full h-48 object-cover">
+                        <div class="p-4 flex flex-col flex-grow">
+                            <h3 class="text-xl font-bold">${e.nama}</h3>
+                            <p class="text-sm text-gray-500 mt-1">Pembina: ${e.pembina}</p>
+                            <p class="text-gray-700 mt-2 flex-grow">${e.deskripsi}</p>
+                            <div class="mt-4 text-sm space-y-2">
+                                <div class="flex items-center"><i data-lucide="map-pin" class="mr-2 h-4 w-4 text-gray-500"></i> ${e.lokasi}</div>
+                                <div class="flex items-center"><i data-lucide="calendar" class="mr-2 h-4 w-4 text-gray-500"></i> ${e.jadwal}</div>
+                                <div class="flex items-center"><i data-lucide="users" class="mr-2 h-4 w-4 text-gray-500"></i> Kuota: ${e.terdaftar || 0}/${e.kuota}</div>
+                            </div>
+                            ${buttonHtml}
+                        </div>
+                    </div>`;
+            }).join('');
+            
+            return `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${eskulCards}</div>`;
+        };
+
+        const renderMyEskul = async () => {
+             if (!currentUserData.eskulDiikuti || currentUserData.eskulDiikuti.length === 0) {
+                return `<div class="bg-white p-6 rounded-lg shadow text-center">
+                    <p class="text-gray-600">Kamu belum terdaftar di ekstrakurikuler manapun.</p>
+                    <button class="mt-4 bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700" onclick="switchPage('info-eskul')">Lihat Pilihan Eskul</button>
+                </div>`;
+            }
+
+            const eskulPromises = currentUserData.eskulDiikuti.map(id => getDoc(doc(db, "extracurriculars", id)));
+            const eskulDocs = await Promise.all(eskulPromises);
+            const myEskulList = eskulDocs.map(d => d.data());
+
+            return `
+                <div class="space-y-6">
+                ${myEskulList.map(e => `
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h3 class="text-2xl font-bold mb-2">${e.nama}</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-600">
+                             <p><strong class="font-medium text-gray-800">Pembina:</strong> ${e.pembina}</p>
+                             <p><strong class="font-medium text-gray-800">Lokasi:</strong> ${e.lokasi}</p>
+                             <p><strong class="font-medium text-gray-800">Jadwal:</strong> ${e.jadwal}</p>
+                        </div>
+                    </div>
+                `).join('')}
+                </div>
+            `;
+        }
+
+        // ADMIN RENDERERS
+        const renderDashboardAdmin = async () => {
+            const usersSnap = await getDocs(collection(db, "users"));
+            const eskulSnap = await getDocs(collection(db, "extracurriculars"));
+
+            const totalSiswa = usersSnap.docs.filter(d => d.data().role === 'siswa').length;
+            const totalPembina = usersSnap.docs.filter(d => d.data().role === 'pembina').length;
+            const totalEskul = eskulSnap.size;
+
+            return `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow flex items-center">
+                    <div class="p-3 bg-blue-100 rounded-full"><i data-lucide="award" class="text-blue-600"></i></div>
+                    <div class="ml-4"><p class="text-gray-500">Total Eskul</p><p class="text-2xl font-bold">${totalEskul}</p></div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow flex items-center">
+                    <div class="p-3 bg-green-100 rounded-full"><i data-lucide="users" class="text-green-600"></i></div>
+                    <div class="ml-4"><p class="text-gray-500">Total Siswa</p><p class="text-2xl font-bold">${totalSiswa}</p></div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow flex items-center">
+                    <div class="p-3 bg-indigo-100 rounded-full"><i data-lucide="user-check" class="text-indigo-600"></i></div>
+                    <div class="ml-4"><p class="text-gray-500">Total Pembina</p><p class="text-2xl font-bold">${totalPembina}</p></div>
+                </div>
+            </div>`;
+        }
+        
+        // COMMON RENDERERS
+        const renderAnnouncements = async () => {
+            return `
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h2 class="text-xl font-semibold mb-4">Papan Pengumuman</h2>
+                    <div id="announcements-list" class="space-y-4">
+                        <p>Memuat pengumuman...</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ----- DATA LOGIC & ACTIONS -----
+        window.handleRegister = (eskulId, eskulNama) => {
+            showModal(
+                'Konfirmasi Pendaftaran',
+                `<p>Apakah Anda yakin ingin mendaftar di ekstrakurikuler <strong>${eskulNama}</strong>?</p>
+                 <div class="flex justify-end mt-4">
+                    <button id="modal-confirm-daftar" class="bg-indigo-600 text-white px-4 py-2 rounded mr-2">Ya, Daftar</button>
+                    <button onclick="hideModal()" class="bg-gray-300 text-gray-800 px-4 py-2 rounded">Batal</button>
+                 </div>`
+            );
+            document.getElementById('modal-confirm-daftar').onclick = async () => {
+                loadingSpinner.classList.remove('hidden');
+                hideModal();
+                try {
+                    const userRef = doc(db, "users", currentUserData.uid);
+                    await updateDoc(userRef, {
+                        eskulDiikuti: arrayUnion(eskulId)
+                    });
+                    
+                    const eskulRef = doc(db, "extracurriculars", eskulId);
+                    const eskulDoc = await getDoc(eskulRef);
+                    const currentRegistered = eskulDoc.data().terdaftar || 0;
+                    await updateDoc(eskulRef, {
+                        terdaftar: currentRegistered + 1
+                    });
+
+                    // Refresh local user data and the page
+                    const updatedUserDoc = await getDoc(userRef);
+                    currentUserData = { uid: currentUserData.uid, ...updatedUserDoc.data() };
+                    await switchPage('info-eskul');
+
+                } catch (error) {
+                    console.error("Registration failed:", error);
+                    showModal('Error', '<p>Pendaftaran gagal. Silakan coba lagi nanti.</p>');
+                } finally {
+                    loadingSpinner.classList.add('hidden');
+                }
+            };
+        };
+        
+        // Realtime listener for announcements
+        const listenToAnnouncements = () => {
+            const q = collection(db, "announcements");
+            unsubscribeAnnouncements = onSnapshot(q, (querySnapshot) => {
+                const announcementsListEl = document.getElementById('announcements-list');
+                if (!announcementsListEl) return;
+
+                announcementsListEl.innerHTML = '';
+                querySnapshot.forEach((doc) => {
+                    const p = doc.data();
+                    announcementsListEl.innerHTML += `
+                        <div class="border rounded-lg p-4">
+                            <h3 class="font-bold text-lg">${p.judul}</h3>
+                            <p class="text-sm text-gray-500">Oleh: ${p.oleh} - ${p.tanggal}</p>
+                            <p class="mt-2 text-gray-700">${p.isi}</p>
+                        </div>`;
+                });
+            });
+        }
+
+        // ----- MODAL & UTILITY FUNCTIONS -----
+        const showModal = (title, body) => {
+            modalTitle.innerHTML = title;
+            modalBody.innerHTML = body;
+            modal.classList.remove('hidden');
+        };
+        window.hideModal = () => modal.classList.add('hidden');
+        
+        modalClose.addEventListener('click', hideModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) hideModal();
+        });
+        
+        // Initial icon rendering
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            listenToAnnouncements();
+        });
+    </script>
+</body>
+</html>
